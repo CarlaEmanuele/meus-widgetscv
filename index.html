@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!-- CÓDIGO MESTRE UNIFICADO - v14 -->
+<!-- Modo Super Compacto -->
+
+<style>
+  :root {
+    --cor-fundo-widget: #1F1F1F;
+    --cor-texto: #D1D1D1;
+    --cor-borda: #333333;
+    --cor-marcado: #5C1A1B;
+    --cor-texto-marcado: #FFFFFF;
+    --cor-numeros: #888888;
+    --cor-quadradinho-fundo: #2A2A2A;
+  }
+
+  /* <<<--- CORREÇÃO 1: LARGURA ---<<< */
+  body {
+    font-family: "Lora", "Georgia", "Times New Roman", serif;
+    background-color: transparent;
+    color: var(--cor-texto);
+    margin: 0;
+    padding: 0;
+    width: 180px; /* Reduzido para 200px */
+  }
+
+  /* <<<--- CORREÇÃO 2: PADDING ---<<< */
+  .habit-widget {
+    background-color: var(--cor-fundo-widget);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    padding: 8px; /* Reduzido para 8px */
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #calendar table {
+    border-collapse: separate;
+    border-spacing: 2px;
+    width: 100%;
+  }
+
+  /* <<<--- CORREÇÃO 3: ALTURA DOS DIAS ---<<< */
+  #calendar td>span {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 15px; /* Reduzido para 18px */
+    background-color: #2A2A2A;
+    border-radius: 4px;
+    font-size:  10px; /* Fonte menor para caber */
+    color: var(--cor-numeros);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  /* <<<--- CORREÇÃO 4: MARGENS ---<<< */
+  .habit-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px; /* Reduzido */
+    font-weight: 600;
+    font-size: 13px;
+  }
+  
+  .habit-footer {
+    margin-top: 6px; /* Reduzido */
+  }
+
+  .complete-button {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--cor-borda);
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    margin-bottom: 6px; /* Reduzido */
+  }
+
+  /* ... (o resto do CSS não muda muito) ... */
+  .habit-icon { margin-right: 6px; }
+  #calendar .month, #calendar .day-header { display: none; }
+  #calendar td { padding: 0; }
+  #calendar td>span:hover { background-color: #333; }
+  #calendar td.marcado>span { background-color: var(--cor-marcado); color: var(--cor-texto-marcado); font-weight: bold; }
+  #calendar td.fora>span { opacity: 0.1; cursor: default; }
+  .checkbox { width: 12px; height: 12px; border: 1px solid var(--cor-numeros); border-radius: 3px; margin-right: 5px; display: flex; justify-content: center; align-items: center; color: transparent; font-size: 10px; }
+  .complete-button.concluido .checkbox { background-color: var(--cor-marcado); border-color: var(--cor-marcado); color: var(--cor-texto-marcado); }
+  .streak-counter { font-size: 11px; color: var(--cor-numeros); margin-bottom: 6px; }
+  .progress-text { font-size: 10px; color: var(--cor-numeros); }
+  .progress-container { width: 100%; height: 8px; border-radius: 4px; margin-bottom: 4px; position: relative; overflow: hidden; background: repeating-linear-gradient(90deg, var(--cor-quadradinho-fundo), var(--cor-quadradinho-fundo) calc((100% / var(--meta-semanal, 7)) - 1px), transparent calc((100% / var(--meta-semanal, 7)) - 1px), transparent calc(100% / var(--meta-semanal, 7))); }
+  .progress-bar { width: 0%; height: 100%; border-radius: 4px; transition: width 0.5s ease-in-out; background-color: var(--cor-marcado); }
+</style>
+
+<!-- ======================================================================= -->
+<!-- PARTE 2: A ESTRUTURA (HTML) -->
+<!-- ======================================================================= -->
+<div class="habit-widget">
+  <div class="habit-header">
+    <span class="habit-icon">📚</span>
+    <span class="habit-title">Estudo Pessoal</span>
+  </div>
+  <div id="calendar"></div>
+  <div class="habit-footer">
+    <div class="complete-button" onclick="markToday()">
+      <span class="checkbox">✓</span>
+      <span>Concluir</span>
+    </div>
+    <div class="streak-counter">🔥 0 dia(s)</div>
+    <div class="progress-container">
+      <div class="progress-bar"></div>
+    </div>
+    <div class="progress-text">% (0/3)</div>
+  </div>
+</div>
+
+
+<!-- ======================================================================= -->
+<!-- PARTE 3: A FUNCIONALIDADE (JAVASCRIPT) -->
+<!-- ======================================================================= -->
+<script>
+  // --- LÓGICA DO WIDGET DE HÁBITOS - VERSÃO FINAL ---
+
+  // Bloco 1: Configuração da Meta
+  const META_SEMANAL = 3; // <<<--- AJUSTE A META AQUI PARA CADA HÁBITO
+
+  // Bloco 2: Injetar a meta no CSS
+  document.documentElement.style.setProperty('--meta-semanal', META_SEMANAL);
+
+  // ... (o resto do JavaScript não muda) ...
+  function toLocalDateString(date) { const year = date.getFullYear(); const month = (date.getMonth() + 1).toString().padStart(2, '0'); const day = date.getDate().toString().padStart(2, '0'); return `${year}-${month}-${day}`; }
+  function getWeekNumber(d) { d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)); var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); var weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7); return [d.getUTCFullYear(), weekNo]; }
+  function buildCalendar(year, month) { const calendarDiv = document.getElementById('calendar'); if (!calendarDiv) return; calendarDiv.innerHTML = ''; const table = document.createElement('table'); const firstDay = new Date(year, month, 1); const startingDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1; const daysInMonth = new Date(year, month + 1, 0).getDate(); let date = 1; for (let i = 0; i < 6; i++) { const row = document.createElement('tr'); for (let j = 0; j < 7; j++) { const cell = document.createElement('td'); const span = document.createElement('span'); if (i === 0 && j < startingDay) { span.textContent = ''; cell.classList.add('fora'); } else if (date > daysInMonth) { span.textContent = ''; cell.classList.add('fora'); } else { span.textContent = date; const currentDate = new Date(year, month, date); const dateStr = toLocalDateString(currentDate); cell.setAttribute('data-date', dateStr); const storageKey = `habit-${document.querySelector('.habit-title').textContent.trim()}-${dateStr}`; if (localStorage.getItem(storageKey) === 'true') { cell.classList.add('marcado'); } cell.onclick = function() { const clickedDateStr = this.getAttribute('data-date'); const clickedStorageKey = `habit-${document.querySelector('.habit-title').textContent.trim()}-${clickedDateStr}`; this.classList.toggle('marcado'); if (this.classList.contains('marcado')) { localStorage.setItem(clickedStorageKey, 'true'); } else { localStorage.removeItem(clickedStorageKey); } updateAll(); }; date++; } cell.appendChild(span); row.appendChild(cell); } table.appendChild(row); if (date > daysInMonth) break; } calendarDiv.appendChild(table); }
+  function markToday() { const today = new Date(); const todayStr = toLocalDateString(today); const todayCell = document.querySelector(`td[data-date='${todayStr}']`); if (todayCell) { todayCell.click(); } }
+  function updateAll() { const today = new Date(); const [currentYear, currentWeek] = getWeekNumber(today); const habitTitle = document.querySelector('.habit-title').textContent.trim(); let markedInCurrentWeek = 0; const allCells = document.querySelectorAll('td[data-date]'); allCells.forEach(cell => { const cellDateStr = cell.getAttribute('data-date'); const [year, month, day] = cellDateStr.split('-').map(Number); const cellDate = new Date(year, month - 1, day); const [cellYear, cellWeek] = getWeekNumber(cellDate); if (cellYear === currentYear && cellWeek === currentWeek && cell.classList.contains('marcado')) { markedInCurrentWeek++; } }); const percentage = META_SEMANAL > 0 ? (markedInCurrentWeek / META_SEMANAL) * 100 : 0; document.querySelector('.progress-bar').style.width = `${Math.min(percentage, 100)}%`; document.querySelector('.progress-text').textContent = `% (${markedInCurrentWeek}/${META_SEMANAL})`; const todayStr = toLocalDateString(today); const completeButton = document.querySelector('.complete-button'); const todayStorageKey = `habit-${habitTitle}-${todayStr}`; if (localStorage.getItem(todayStorageKey) === 'true') { completeButton.classList.add('concluido'); } else { completeButton.classList.remove('concluido'); } let streak = 0; let checkDate = new Date(); while (true) { const dateStr = toLocalDateString(checkDate); const checkStorageKey = `habit-${habitTitle}-${dateStr}`; if (localStorage.getItem(checkStorageKey) === 'true') { streak++; checkDate.setDate(checkDate.getDate() - 1); } else { break; } } document.querySelector('.streak-counter').textContent = `🔥 ${streak} dia(s)`; }
+  const today = new Date(); buildCalendar(today.getFullYear(), today.getMonth()); updateAll();
+</script>
+    
+  </body>
+  
+</html>
